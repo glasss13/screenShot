@@ -80,7 +80,7 @@ extension App {
         }
         if conflict {
             p.text(
-                "Some shortcuts are in use. Quit the other screenshot app, then retry in Settings → Hotkeys.",
+                "Some shortcuts are in use. Check Settings → Hotkeys to see which ones and retry.",
                 26, 232, 346, 12, false, .center, .secondaryLabelColor)
         }
         p.divider(size.height - 61)
@@ -222,7 +222,7 @@ extension App {
                 "If a shortcut is in use, quit the app that owns it and retry.", 35, 286, 310, 12, false, .left,
                 .secondaryLabelColor)
             _ = p.button("Retry", R(x: 360, y: 285, width: 115, height: 28)) { [weak self] in
-                self?.hotkeys.refresh()
+                self?.hotkeys.registerShortcuts()
                 self?.showSettings(1)
             }
         case 2:

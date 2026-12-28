@@ -44,16 +44,13 @@ enum Command: String, CaseIterable {
 }
 
 final class Hotkeys {
-    private static let conflictingAppID = "cc.ffitch.shottr"
-    var refs = [EventHotKeyRef]()
-    var unavailable = Set<Command>()
-    var handler: EventHandlerRef?
-    var observers = [NSObjectProtocol]()
+    private var refs = [Command: EventHotKeyRef]()
+    private(set) var unavailable = Set<Command>()
+    private var handler: EventHandlerRef?
     private var dispatch: ((Command) -> Void)?
     deinit {
         if let handler { RemoveEventHandler(handler) }
-        for ref in refs { UnregisterEventHotKey(ref) }
-        for observer in observers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
+        for ref in refs.values { UnregisterEventHotKey(ref) }
     }
     func installHandler(_ dispatch: @escaping (Command) -> Void) {
         self.dispatch = dispatch
@@ -77,40 +74,19 @@ final class Hotkeys {
     }
     func install(_ app: App) {
         installHandler { [weak app] command in app?.run(command) }
-        let center = NSWorkspace.shared.notificationCenter
-        for note in [
-            NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
-        ] {
-            observers.append(
-                center.addObserver(forName: note, object: nil, queue: .main) { [weak self] notification in
-                    guard
-                        let other = notification.userInfo?[NSWorkspace.applicationUserInfoKey]
-                            as? NSRunningApplication, other.bundleIdentifier == Hotkeys.conflictingAppID
-                    else { return }
-                    self?.refresh()
-                })
-        }
-        refresh()
+        registerShortcuts()
     }
-    func refresh() {
-        refs.forEach { UnregisterEventHotKey($0) }
-        refs = []
-        unavailable = []
-        // Carbon broadcasts nonexclusive registrations to every owner.
-        // Yield to Shottr while it is running to avoid triggering two captures.
-        if !NSRunningApplication.runningApplications(withBundleIdentifier: Hotkeys.conflictingAppID).isEmpty {
-            unavailable = Set(Command.allCases.filter { $0.shortcut != nil })
-            return
-        }
+    func registerShortcuts() {
         for (i, c) in Command.allCases.enumerated() {
-            guard let (_, key, mods) = c.shortcut else { continue }
+            guard refs[c] == nil, let (_, key, mods) = c.shortcut else { continue }
             var ref: EventHotKeyRef?
             let id = EventHotKeyID(signature: 0x5332_3232, id: UInt32(i))
             if RegisterEventHotKey(
                 key, mods, id, GetApplicationEventTarget(), UInt32(kEventHotKeyExclusive), &ref) == noErr,
                 let ref
             {
-                refs.append(ref)
+                refs[c] = ref
+                unavailable.remove(c)
             } else {
                 unavailable.insert(c)
             }

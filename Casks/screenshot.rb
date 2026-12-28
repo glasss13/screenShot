@@ -1,9 +1,9 @@
 cask "screenshot" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "1.0.0"
-  sha256 arm:   "3f2ab9a2b492389436a5cbcbc8630f57449c2dd91a6ff30ac699c6f7bc268e74",
-         intel: "e65906118d3e8a64b3f09f5ccafe877addf0658e4ec58020a7dddcc2a86cada7"
+  version "1.0.1"
+  sha256 arm:   "2aa1014dd93dcdd42e880177f09cd4489b0e9a49cc2fd094ac8f941ea00757ae",
+         intel: "2b82a06b5f82453f55ef5ca473bbc5549d16fb0074890addcd510b135b75a3ab"
 
   url "https://github.com/glasss13/screenShot/releases/download/v#{version}/screenShot-#{arch}.zip"
   name "screenShot"

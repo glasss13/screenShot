@@ -36,7 +36,9 @@ Local builds keep the same bundle identifier and signing identity across renames
 | ⇧⌘4 | Freeze the displays and select an area |
 | ⌃⌥⌘O | Select a region and copy recognized text or QR contents |
 
-Closing the last window hides screenShot from AltTab2 and leaves the global shortcuts active. Click the Dock icon to reopen the app. Pinned screenshots stay visible. If Shottr is running, it keeps the global shortcuts until it quits. Check **Settings → Hotkeys** for conflicts.
+Closing the last window hides screenShot from AltTab2 and leaves the global shortcuts active. Click the Dock icon to reopen the app. Pinned screenshots stay visible.
+
+If another app uses a shortcut, the remaining shortcuts stay active. Free the shortcut, then choose **Settings → Hotkeys → Retry**.
 
 During area selection, hold Z for 10× magnification or tap L to toggle the lens. Hold Command for fine movement or Shift for a square. Use arrows or WASD to nudge, Space to switch to a window, and Escape to cancel.
 
